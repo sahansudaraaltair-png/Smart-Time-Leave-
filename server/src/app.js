@@ -1,0 +1,19 @@
+const express = require("express");
+const cors = require("cors");
+const { authenticate, requireRole } = require("./middleware/auth");
+
+const app = express();
+app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
+app.use(express.json());
+
+// Health check: hosting platforms and CI ping this to see the API is alive.
+app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
+
+app.use("/api/auth", require("./routes/auth"));
+
+// Example of a role-protected route. Replace with real HR routes in TL-05.
+app.get("/api/hr/ping", authenticate, requireRole("HR"), (req, res) => res.json({ message: "Hello HR" }));
+
+app.use((req, res) => res.status(404).json({ error: "Not found" }));
+
+module.exports = app;
