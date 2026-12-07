@@ -37,6 +37,17 @@ describe("login", () => {
     const res = await request(app).post("/api/auth/login").send({ email: "no@x.com", password: "x" });
     expect(res.status).toBe(401);
   });
+  test.each([
+    { email: 123, password: "pw12345" },
+    { email: "e@x.com", password: 123 },
+    { email: "   ", password: "pw12345" },
+  ])("rejects invalid login fields before querying the database", async (credentials) => {
+    query.mockClear();
+    const res = await request(app).post("/api/auth/login").send(credentials);
+    expect(res.status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   test("rejects missing fields with 400", async () => {
     const res = await request(app).post("/api/auth/login").send({});
     expect(res.status).toBe(400);

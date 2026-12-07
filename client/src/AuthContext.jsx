@@ -9,6 +9,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(!!getToken()); // true while we check a saved token
 
+  // On reload, ask the API to restore the saved session before showing protected pages.
   useEffect(() => {
     if (!getToken()) return;
     api("/api/auth/me")

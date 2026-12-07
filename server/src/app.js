@@ -11,8 +11,16 @@ app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date().t
 
 app.use("/api/auth", require("./routes/auth"));
 
-// Example of a role-protected route. Replace with real HR routes in TL-05.
+// Retain the existing role-protected status endpoint.
 app.get("/api/hr/ping", authenticate, requireRole("HR"), (req, res) => res.json({ message: "Hello HR" }));
+
+app.use("/api/hr", require("./routes/hr"));
+app.use("/api/payroll", require("./routes/payroll"));
+app.use("/api/leadership", require("./routes/leadership"));
+
+const workflow = require("./routes/workflow");
+app.use("/api/employee", workflow.employee);
+app.use("/api/manager", workflow.manager);
 
 app.use((req, res) => res.status(404).json({ error: "Not found" }));
 

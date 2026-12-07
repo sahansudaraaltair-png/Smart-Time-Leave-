@@ -1,0 +1,95 @@
+.manager-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.manager-overview-grid .workspace-section { margin-bottom: 0; }
+.manager-stat { color: var(--surge-chart); font-size: 1.4rem; font-weight: 700; margin: 0.4rem 0; }
+.manager-stat span { color: var(--surge-muted); font-weight: 500; }
+
+.manager-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+  min-width: 0;
+}
+
+.manager-segments button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--surge-border);
+  background: var(--surge-card);
+  color: var(--surge-primary);
+}
+
+.manager-segments button[aria-pressed="true"] { background: var(--surge-primary); color: var(--surge-card); border-color: var(--surge-primary); }
+.manager-approval-filters { flex: 1 1 18rem; justify-content: flex-end; }
+.manager-approval-table { min-width: 37rem; }
+.manager-report-table { min-width: 32rem; }
+.manager-approval-table td { vertical-align: middle; }
+.manager-review-actions { margin-top: 0.8rem; }
+.manager-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0.7rem 0; }
+.manager-checks div { min-width: 0; padding: 0.55rem; border: 1px solid var(--surge-border); border-radius: var(--surge-radius-control); }
+.manager-checks dt { font-size: 0.8125rem; color: var(--surge-muted); }
+.manager-checks dd { margin: 0.25rem 0 0; overflow-wrap: break-word; }
+.manager-reject { border-color: var(--surge-rejected); color: var(--surge-error-text); }
+.manager-warning {
+  display: inline-block;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--surge-radius-control);
+  background: color-mix(in srgb, var(--surge-pending) 24%, white);
+  color: var(--surge-sidebar);
+  font-size: 0.875rem;
+}
+
+.manager-chart { margin-inline: 0; }
+.manager-chart-bars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.35rem, 3vw, 1.2rem);
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.manager-chart-bars li { display: grid; min-width: 0; justify-items: center; gap: 0.35rem; color: var(--surge-muted); font-size: 0.8125rem; }
+.manager-chart-value { font-size: 0.8125rem; font-weight: 650; }
+.manager-chart-track { display: flex; align-items: end; width: min(100%, 3.25rem); height: 7.5rem; border-radius: var(--surge-radius-control); background: #e7eef3; }
+.manager-chart-track span { width: 100%; border-radius: var(--surge-radius-control); background: var(--surge-success); }
+.manager-chart-bars [data-warning="true"] .manager-chart-track span { background: var(--surge-pending); }
+.manager-chart-bars [data-holiday="true"] .manager-chart-track span { background: var(--surge-chart); }
+
+.manager-calendar-controls { margin-bottom: 0.65rem; }
+.manager-calendar .workspace-calendar-day { min-height: 3rem; }
+.manager-calendar-indicator {
+  max-width: 100%;
+  padding-inline: 0.2rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--surge-success) 32%, white);
+  color: var(--surge-sidebar);
+  font-size: 0.68rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-calendar-indicator[data-state="holiday"] { background: color-mix(in srgb, var(--surge-pending) 38%, white); }
+.manager-calendar-indicator[data-state="leave"] { background: color-mix(in srgb, var(--surge-chart) 29%, white); }
+.manager-workspace .workspace-status[data-status="overdue"] { background: color-mix(in srgb, var(--surge-rejected) 26%, white); }
+.manager-workspace .workspace-metric-icon[data-tone="rejected"] { --metric-tone: var(--surge-rejected); }
+.manager-workspace .workspace-actions > button { min-height: 2.65rem; }
+
+@media (max-width: 600px) {
+  .manager-overview-grid, .manager-checks { grid-template-columns: minmax(0, 1fr); }
+  .manager-approval-filters { justify-content: start; }
+  .manager-approval-filters .workspace-filter { flex: 1 1 8rem; }
+  .manager-calendar .workspace-calendar-day { min-height: 2.55rem; }
+  .manager-calendar-indicator { width: 0.4rem; height: 0.4rem; padding: 0; color: transparent; }
+  .manager-calendar-indicator[data-state="available"] { background: var(--surge-success); }
+  .manager-calendar-indicator[data-state="holiday"] { background: var(--surge-pending); }
+  .manager-calendar-indicator[data-state="leave"] { background: var(--surge-chart); }
+}

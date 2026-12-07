@@ -28,12 +28,29 @@ function getPool() {
 
 // query("SELECT * FROM Users WHERE Email = @email", { email: "a@b.com" })
 // Using @named parameters (never string-joining) prevents SQL injection.
-async function query(text, params = {}) {
-  const pool = await getPool();
-  const request = pool.request();
+async function execute(request, text, params = {}) {
   for (const [name, value] of Object.entries(params)) request.input(name, value);
   const result = await request.query(text);
   return result.recordset;
 }
 
-module.exports = { query, getPool };
+async function query(text, params) {
+  const pool = await getPool();
+  return execute(pool.request(), text, params);
+}
+
+// Inside work, use the supplied query function so every write uses the same transaction and rolls back together.
+async function withTransaction(work) {
+  const transaction = new sql.Transaction(await getPool());
+  await transaction.begin();
+  try {
+    const result = await work((text, params) => execute(transaction.request(), text, params));
+    await transaction.commit();
+    return result;
+  } catch (error) {
+    await transaction.rollback().catch(() => {});
+    throw error;
+  }
+}
+
+module.exports = { query, getPool, withTransaction };

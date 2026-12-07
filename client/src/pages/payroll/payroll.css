@@ -1,0 +1,74 @@
+.payroll-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0.55rem 1rem; }
+.payroll-heading > div { min-width: 0; }
+.payroll-period-link {
+  flex: 0 0 auto;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--surge-border);
+  border-radius: var(--surge-radius-control);
+  color: var(--surge-primary);
+  background: var(--surge-card);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.payroll-readiness { padding: clamp(1rem, 3vw, 1.4rem); }
+.payroll-progress-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.65rem;
+  margin: 0.45rem 0;
+}
+
+.payroll-progress-title strong { font-size: clamp(1.8rem, 6vw, 2.55rem); line-height: 1.2; }
+.payroll-progress-title span { color: #d9e6ef; font-size: 0.875rem; }
+.payroll-readiness progress {
+  display: block;
+  width: 100%;
+  height: 0.55rem;
+  margin-block: 0.55rem;
+  border: 0;
+  border-radius: 1rem;
+  background: #3d586c;
+  accent-color: #a9cdb7;
+}
+.payroll-readiness progress::-webkit-progress-bar { background: #3d586c; border-radius: 1rem; }
+.payroll-readiness progress::-webkit-progress-value { background: #a9cdb7; border-radius: 1rem; }
+.payroll-readiness progress::-moz-progress-bar { background: #a9cdb7; border-radius: 1rem; }
+
+.payroll-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  padding: 0.7rem;
+  margin: 0 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--surge-pending) 55%, white);
+  border-radius: var(--surge-radius-card);
+  background: #fbf4e6;
+  color: #654821;
+  font-size: 0.875rem;
+}
+
+.payroll-workspace .payroll-table { min-width: 30rem; margin-top: 0.65rem; }
+.payroll-workspace .payroll-table :is(th, td) { vertical-align: top; }
+.payroll-secondary { display: block; color: var(--surge-muted); font-weight: 400; font-size: 0.75rem; }
+.payroll-excluded { color: #654821; }
+.payroll-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 0.65rem; }
+.payroll-period-form { margin-block: 0.65rem; }
+.payroll-filter label { min-width: 0; flex: 1 1 10rem; max-width: 20rem; font-size: 0.875rem; }
+.payroll-filter :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--surge-border);
+  border-radius: var(--surge-radius-control);
+  padding: 0.45rem 0.6rem;
+  background: var(--surge-card);
+  color: var(--surge-text);
+  font: inherit;
+}
+
+@media (max-width: 440px) {
+  .payroll-filter label { max-width: none; flex-basis: 100%; }
+}

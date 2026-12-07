@@ -1,18 +1,26 @@
-import { Link } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
+import { workspaces } from "../workspaces.js";
+import EmployeeOverview from "./employee/EmployeeOverview.jsx";
+import ManagerOverview from "./manager/ManagerOverview.jsx";
+import ProjectOverview from "./project-manager/ProjectOverview.jsx";
+import HrOverview from "./hr/HrOverview.jsx";
+import PayrollOverview from "./payroll/PayrollOverview.jsx";
+import { ExecutiveOverview } from "./leadership/LeadershipPages.jsx";
 
-// Placeholder home page. The BA's UI designs decide what really goes here (TL-36).
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  if (user.role === "Employee") return <EmployeeOverview />;
+  if (user.role === "Manager") return <ManagerOverview />;
+  if (user.role === "ProjectManager") return <ProjectOverview />;
+  if (user.role === "HR") return <HrOverview />;
+  if (user.role === "Payroll") return <PayrollOverview />;
+  if (user.role === "Leadership") return <ExecutiveOverview />;
+
+  const roleName = workspaces[user.role]?.name ?? user.role;
   return (
-    <main className="page">
-      <header className="bar">
-        <h1>Welcome, {user.name}</h1>
-        <button className="ghost" onClick={logout}>Sign out</button>
-      </header>
-      <p>You are signed in as <strong>{user.role}</strong>.</p>
-      {user.role === "HR" && <p><Link to="/hr">Open the HR area</Link></p>}
-      <p className="muted">Leave, timesheet and approval screens will appear here as they are built.</p>
+    <main className="workspace-page">
+      <h1>Welcome, {user.name}</h1>
+      <p className="workspace-intro">You are signed in to the {roleName} workspace.</p>
     </main>
   );
 }
