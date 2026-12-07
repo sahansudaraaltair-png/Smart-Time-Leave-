@@ -3,8 +3,12 @@ const cors = require("cors");
 const { authenticate, requireRole } = require("./middleware/auth");
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
+const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+app.use(cors({ origin: clientOrigin }));
 app.use(express.json());
+
+// Open the frontend when someone visits the backend address in a browser.
+app.get("/", (_req, res) => res.redirect(clientOrigin));
 
 // Health check: hosting platforms and CI ping this to see the API is alive.
 app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));

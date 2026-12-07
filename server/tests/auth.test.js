@@ -12,6 +12,11 @@ const app = require("../src/app");
 const tokenFor = (role) => jwt.sign({ sub: 1, role, name: "T" }, "test-secret");
 const fakeUser = (pw) => [{ UserId: 7, FullName: "Eve", Email: "e@x.com", PasswordHash: bcrypt.hashSync(pw, 4), RoleName: "Employee" }];
 
+test("GET / redirects to the Surge frontend", async () => {
+  const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+  await request(app).get("/").expect(302).expect("Location", clientOrigin);
+});
+
 describe("health", () => {
   test("GET /api/health returns ok", async () => {
     const res = await request(app).get("/api/health");
