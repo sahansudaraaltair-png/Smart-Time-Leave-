@@ -1,48 +1,37 @@
 # Surge Smart Time & Leave Assistant
 
-Surge is a timesheet and leave application for the COMP50074 group project. The frontend uses React, React Router, Vite 7, and plain CSS. The backend uses Node.js, Express, JWT authentication, and SQL Server. Employee submissions and Manager approvals are live, along with HR administration and HR, Payroll, and Leadership reporting. Project Manager analytics and Calendar/Jira suggestions use labelled sample data.
+Surge is the COMP50074 group project for submitting timesheets, approving leave, and reporting on working hours.
 
-## Main files
+## Quick start in VS Code
 
-| Start here | What it does |
-|---|---|
-| [client/src/main.jsx](client/src/main.jsx), [App.jsx](client/src/App.jsx), [workspaces.js](client/src/workspaces.js) | Starts React, defines page URLs and role guards, and supplies sidebar labels and breadcrumbs. |
-| [client/src/AuthContext.jsx](client/src/AuthContext.jsx), [ProtectedRoute.jsx](client/src/ProtectedRoute.jsx), [api.js](client/src/api.js) | Restores the browser session, controls which pages open, and sends the token with API requests. Express enforces API access. |
-| [client/src/components](client/src/components), [styles.css](client/src/styles.css), [workspace.css](client/src/workspace.css) | Shared shell, navigation, reusable UI, colours, and responsive layouts. |
-| [client/src/pages](client/src/pages) | Login, the role-based overview, and separate Employee, Manager, Project Manager, HR, Payroll, and Leadership pages. |
-| [server/src/index.js](server/src/index.js), [app.js](server/src/app.js), [db.js](server/src/db.js) | Loads environment settings, mounts the API, and opens the SQL Server connection pool. |
-| [server/src/routes](server/src/routes), [middleware/auth.js](server/src/middleware/auth.js), [workflow](server/src/workflow) | Auth and role-specific APIs, server-side permission checks, and timesheet and leave transactions. |
-| [database](database), [server/tests](server/tests), [.github/workflows/ci.yml](.github/workflows/ci.yml) | SQL setup scripts, automated tests, and CI. |
+If dependencies and the database are already set up, open the project folder in VS Code. Open **two PowerShell terminals** at the folder containing `README.md`, `server`, and `client`.
 
-During development, React requests `/api/...` through Vite. Vite forwards it to Express on port `4000`. Express checks the role and record access for the endpoint and queries SQL Server. [Vite proxy](client/vite.config.js) · [Express route mounts](server/src/app.js)
+| Terminal | Command | What it starts |
+|---|---|---|
+| 1 | `npm.cmd --prefix server run dev` | Express API on port `4000` |
+| 2 | `npm.cmd --prefix client run dev` | React website on port `5173` |
 
-## Set up in VS Code on Windows
+Keep both terminals running. Open [the Surge website](http://localhost:5173/). To check the API, open [the health endpoint](http://localhost:4000/api/health) and look for `"status":"ok"`. Signing in also checks the database connection.
 
-### 1. Open the repository root
+## First-time setup
 
-In VS Code, choose **File → Open Folder** and open the folder containing this README and the `client`, `server`, and `database` directories. Open **Terminal → New Terminal** and use PowerShell. If `npm` looks for `package.json` in a parent folder, return to the repository root before changing into `client` or `server`.
+You need Git, Node.js with npm, SQL Server Express, and SQL Server Management Studio (SSMS). Vite requires Node **20.19+ within the 20.x series**, or **22.12+**. Check with `node --version`.
 
-Install Git, Node.js with npm, and SQL Server Express. Use SQL Server Management Studio (SSMS) to run the SQL scripts. The locked Vite version requires Node **20.19+ within the 20.x series** or **22.12+**.
+### 1. Set up SQL Server
 
-~~~powershell
-Get-Location
-node --version
-npm.cmd --version
-git status --short --branch
-~~~
+In SSMS, select the local Surge database you want the app to use.
 
-### 2. Prepare the local SQL Server database
+- **New database:** Create an empty database, for example `SmartTimeLeave`. Run [schema.sql](database/schema.sql), then [seed.sql](database/seed.sql).
+- **Existing Surge database:** Keep its data. **`schema.sql` drops existing tables. Run the schema and seed scripts only on a new, empty database.**
 
-Use an existing Surge database if you have one. In SSMS, check which database the backend is configured to use in `server/.env`. **Run `schema.sql` and `seed.sql` only on a new, empty database. `schema.sql` drops existing tables.**
+For either setup, apply any missing migrations in this order: [payroll-timesheet-view.sql](database/payroll-timesheet-view.sql) → [workflow.sql](database/workflow.sql) → [reporting.sql](database/reporting.sql).
 
-| Database state | Run these scripts in SSMS with the intended database selected |
-|---|---|
-| New, empty local database, for example `SmartTimeLeave` | [schema.sql](database/schema.sql) → [seed.sql](database/seed.sql) → [payroll-timesheet-view.sql](database/payroll-timesheet-view.sql) → [workflow.sql](database/workflow.sql) → [reporting.sql](database/reporting.sql) |
-| Existing Surge database missing the newer views or workflow support | Check which objects are present and apply the missing additive scripts in this order: [payroll-timesheet-view.sql](database/payroll-timesheet-view.sql) → [workflow.sql](database/workflow.sql) → [reporting.sql](database/reporting.sql). |
+Use a dedicated local SQL login. Match the TCP port configured for your SQL Server instance. The example uses `127.0.0.1:1433`.
 
-The app uses SQL Server authentication over TCP. Use the actual address and port of your local Express instance. If Express uses a dynamic port, either enter that port in `DB_PORT` or configure a fixed local port. The examples use `127.0.0.1:1433`.
+<details>
+<summary>SQL permissions for the application login</summary>
 
-Use a dedicated SQL login for the app. Create it in SSMS under **Security → Logins**, or reuse the existing local application login. After applying the scripts, run this example as the database owner in the **selected Surge database**. Replace `SurgeLocalApp` with your actual login and database user name. For an existing setup, keep its mapping and apply only the missing permissions.
+Create or reuse the SQL login in SSMS under **Security → Logins**. Run this as the database owner after applying the migrations. Replace `SurgeLocalApp` with your login and database user name. Keep existing user mappings.
 
 ~~~sql
 IF DATABASE_PRINCIPAL_ID(N'SurgeLocalApp') IS NULL
@@ -61,54 +50,29 @@ GRANT SELECT, INSERT, UPDATE ON OBJECT::dbo.Holidays TO [SurgeLocalApp];
 GRANT SELECT, INSERT, UPDATE ON OBJECT::dbo.LeaveBalances TO [SurgeLocalApp];
 ~~~
 
-The workflow role grants access to the workflow and reporting views and the audit operations. The app does not need direct access to `TimesheetEntries`. [Workflow migration](database/workflow.sql) · [Reporting migration](database/reporting.sql)
+The workflow role grants access to the workflow and reporting views and audit operations. The app does not need direct access to `TimesheetEntries`.
 
-### 3. Configure and start the API
+</details>
 
-From the repository root, run the following in the first VS Code terminal. The copy step preserves any existing `server/.env`. `npm ci` installs the versions in the lockfile and is needed for a fresh checkout or when the lockfile changes.
+### 2. Configure the API and install dependencies
+
+From the project root, run these commands once for a fresh setup. They preserve an existing `server/.env` and install the versions in the two lockfiles.
 
 ~~~powershell
-Set-Location server
-if (-not (Test-Path -LiteralPath '.env')) {
-    Copy-Item -LiteralPath '.env.example' -Destination '.env'
+if (-not (Test-Path -LiteralPath 'server/.env')) {
+    Copy-Item -LiteralPath 'server/.env.example' -Destination 'server/.env'
 }
-npm.cmd ci
+npm.cmd --prefix server ci
+npm.cmd --prefix client ci
 ~~~
 
-Before starting the API, open `server/.env` and fill in the values for your machine. The app's database login and the demo users' website logins are separate.
+Open `server/.env`. Set `DB_SERVER`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` to your local SQL Server details. Match `DB_ENCRYPT` and `DB_TRUST_CERT` to your instance. Set `JWT_SECRET` to your own random value. You can generate one with the command in the [backend environment example](server/.env.example).
 
-| Variables | Local setting |
-|---|---|
-| `DB_SERVER`, `DB_PORT`, `DB_NAME` | Local SQL Server host, TCP port, and the database selected in SSMS. |
-| `DB_USER`, `DB_PASSWORD` | Your local application SQL login and its password. |
-| `DB_ENCRYPT`, `DB_TRUST_CERT` | The local example uses `false` and `true`. Match the connection settings of your local SQL Server. |
-| `JWT_SECRET`, `JWT_EXPIRES_IN` | Your own random signing secret and token lifetime. The example uses `8h` for the lifetime. |
-| `PORT`, `CLIENT_ORIGIN` | Use `4000` and `http://localhost:5173` with the existing Vite proxy. |
-| `WORKFLOW_TIME_ZONE` | Optional. The workflow defaults to `Asia/Colombo`. |
+Keep the default API port `4000` and `CLIENT_ORIGIN=http://localhost:5173` for local development. Vite forwards `/api` requests to Express, so leave `VITE_API_URL` blank or unset. `WORKFLOW_TIME_ZONE` is optional and defaults to `Asia/Colombo`. Keep `.env` and real credentials out of Git. [Frontend environment example](client/.env.example)
 
-To generate a secret for a fresh environment, run `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and paste the result into your local `.env`. Keep `.env` and real credentials out of Git. [Backend example](server/.env.example)
+### 3. Start Surge and sign in
 
-~~~powershell
-npm.cmd run dev
-~~~
-
-This starts Express and reloads it when backend files change. Check [the API health endpoint](http://localhost:4000/api/health). A successful response shows that Express is running. Signing in also checks that Express can query SQL Server.
-
-### 4. Start the frontend
-
-Open a **second** VS Code terminal at the repository root. Keep the API terminal running.
-
-~~~powershell
-Set-Location client
-npm.cmd ci
-npm.cmd run dev
-~~~
-
-Open [http://localhost:5173](http://localhost:5173). Leave `VITE_API_URL` unset or blank for local development so requests use the built-in proxy. If Vite switches to another port, free port `5173` or update `CLIENT_ORIGIN` to match the URL you use. [Frontend example](client/.env.example)
-
-### 5. Sign in and try the workflow
-
-For seeded demo accounts, use the domains shown below and the shared **demo-only** password documented in [seed.sql](database/seed.sql).
+Use the **Quick start** commands. Demo accounts share the demo-only password documented in [seed.sql](database/seed.sql).
 
 | Role | Demo email |
 |---|---|
@@ -119,33 +83,46 @@ For seeded demo accounts, use the domains shown below and the shared **demo-only
 | Payroll | `payroll@smarttime.test` |
 | Leadership | `leader@smarttime.test` |
 
-For a manual check, sign in as `emp1@smarttime.test`, enter time for an eligible week or submit an eligible leave date, and sign out. Sign in as `manager.alpha@smarttime.test` and open **Approval Centre** to review the submission. Then check Employee **Leave History**, Manager **Team Calendar**, and the relevant HR, Payroll or Leadership report. The original seed assigns leave balances for **2026**. For a different year, assign a balance from HR before submitting leave. [Employee and Manager workflow](docs/employee-manager-workflow.md) · [Reporting rules](docs/reporting-workflow.md)
+## Where to find the code
 
-## Run tests and the production build
+| Area | Start here |
+|---|---|
+| React pages, routes, and navigation | [Pages](client/src/pages) · [App.jsx](client/src/App.jsx) · [workspaces.js](client/src/workspaces.js) |
+| Login and API requests | [AuthContext.jsx](client/src/AuthContext.jsx) · [ProtectedRoute.jsx](client/src/ProtectedRoute.jsx) · [api.js](client/src/api.js) |
+| Shared UI and styling | [Components](client/src/components) · [styles.css](client/src/styles.css) · [workspace.css](client/src/workspace.css) |
+| Express, SQL Server, and permissions | [Startup](server/src/index.js) · [API routes](server/src/routes) · [Database connection](server/src/db.js) · [Role checks](server/src/middleware/auth.js) |
+| Approvals and reports | [Workflow code](server/src/workflow) · [SQL scripts](database) · [Reporting rules](docs/reporting-workflow.md) |
 
-With dependencies already installed, run these commands in separate terminals opened at the repository root.
+React uses React Router, Vite 7, and plain CSS. Express uses JWTs and SQL Server. Employee submissions, Manager approvals, HR administration, and HR, Payroll, and Leadership reports use the live database. Project Manager analytics and Calendar/Jira suggestions use labelled sample data.
+
+## How to test
+
+From the project root, after installing dependencies:
 
 ~~~powershell
-Set-Location server
-npm.cmd test -- --runInBand
+npm.cmd --prefix server test -- --runInBand
+npm.cmd --prefix client run build
 ~~~
 
-~~~powershell
-Set-Location client
-npm.cmd run build
-~~~
+Jest mocks SQL Server. The frontend build writes to `client/dist`. CI runs both checks. The SQL integration scripts write to separate test databases and need their fixtures first. [CI](.github/workflows/ci.yml) · [Workflow test setup](docs/employee-manager-workflow.md#local-sql-verification) · [Reporting test setup](docs/reporting-workflow.md)
 
-Jest mocks SQL Server, so these server tests work without a database. The frontend build writes the production bundle to `client/dist`. CI runs Jest and the build. Real SQL integration tests have separate, named local databases and write test data there. Follow the relevant fixture setup before running either script. [CI](.github/workflows/ci.yml) · [Workflow integration test](docs/employee-manager-workflow.md#local-sql-verification) · [Reporting integration test](docs/reporting-workflow.md)
+For a quick manual check:
 
-## Common startup issues
+1. Sign in as `emp1@smarttime.test` and submit a timesheet or leave request.
+2. Sign in as `manager.alpha@smarttime.test`, open **Approval Centre**, and approve it.
+3. For leave, check **Leave History**, the balance, and **Team Calendar**. Check the relevant reporting period in HR, Payroll, or Leadership.
+
+The seed assigns leave balances for **2026**. For another year, use the HR workspace to assign the employee a balance first. [Employee and Manager workflow](docs/employee-manager-workflow.md)
+
+## If startup fails
 
 | Symptom | Check |
 |---|---|
-| `ENOENT` mentions `package.json` | Run `Get-Location` and switch into the correct `server` or `client` folder. |
-| Vite proxy error `ECONNREFUSED` | Start Express and confirm `/api/health` responds on port `4000`. |
-| Health responds but sign-in fails | Check the SQL Server service, TCP port, login, database name, and seeded account. |
-| Sign-in works but a workspace fails to load data | Verify the workflow and reporting scripts and login permissions in the same database named in `DB_NAME`. |
+| `ENOENT` mentions `package.json` | Run the Quick start commands from the project root. |
+| Vite proxy reports `ECONNREFUSED` | Start Express and check [the API health endpoint](http://localhost:4000/api/health). |
+| The API is healthy but sign-in fails | Check the SQL service, port, database login, and seeded demo account. |
+| Sign-in works but pages fail to load data | Check the migration order and grants in the database named by `DB_NAME`. |
 
 ## Team workflow
 
-Keep credentials out of Git and use a separate feature branch. The team's usual branch naming convention includes the Trello card ID, for example `feature/TL-03-login`. Move your card through the agreed Trello stages. Keep local work uncommitted and unpushed unless authorised, and follow the team's review process for any approved remote work. Deployment is deferred.
+Use a feature branch with the Trello card ID, such as `feature/TL-03-login`, and keep the card updated. Get approval before committing or pushing work that has been kept local. Use the team review process for authorised remote changes and leave `main` untouched. Deployment is deferred.
