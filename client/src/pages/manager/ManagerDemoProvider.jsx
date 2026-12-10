@@ -13,15 +13,14 @@ export function ManagerProvider({ children }) {
   const metrics = team ? getManagerMetrics(team, requests) : null;
 
   async function decide(request, status, comment) {
-    const kind = request.type === "Leave" ? "leave" : "timesheets";
     try {
-      await api("/api/manager/" + kind + "/" + request.recordId + "/decision", { method: "PATCH", body: { status, comment } });
+      await api("/api/manager/timesheets/" + request.recordId + "/decision", { method: "PATCH", body: { status, comment } });
     } catch (error) {
       await refresh();
       return error.message;
     }
     await refresh();
-    // The refreshed data drives the queue, calendar and capacity together.
+    // Refresh the queue and team reports after the decision.
     return "";
   }
 

@@ -48,27 +48,6 @@ function weekKey(value, today) {
   return key;
 }
 
-function daysInRange(start, end) {
-  const result = [];
-  for (let key = start; key <= end; key = add(key, 1)) result.push(key);
-  return result;
-}
-
-function requestedDays(start, end, duration, holidays) {
-  if (end < start || end > add(start, 365) || start.slice(0, 4) !== end.slice(0, 4)) {
-    fail(400, "Choose a date range within one calendar year.");
-  }
-  if (!["full", "half"].includes(duration) || (duration === "half" && start !== end)) {
-    fail(400, "Choose one workday for a half-day request.");
-  }
-  const workdays = daysInRange(start, end).filter(key => weekday(key) !== 0 && weekday(key) !== 6);
-  if (!workdays.length || workdays[0] !== start || workdays.at(-1) !== end) {
-    fail(400, "Start and end leave on a weekday.");
-  }
-  if (workdays.some(key => holidays.has(key))) fail(409, "This range includes a public holiday.");
-  return workdays.map(date => ({ date, hours: duration === "half" ? 4 : 8 }));
-}
-
 function sheetHours(values, week, today) {
   if (!Array.isArray(values) || values.length !== 7 || values.some(
     (hours, index) => typeof hours !== "number" || !Number.isFinite(hours) || hours < 0 ||
@@ -85,4 +64,4 @@ function optionalText(value) {
   return value.trim();
 }
 
-module.exports = { fail, id, date, add, weekday, weekOf, todayKey, weekKey, daysInRange, requestedDays, sheetHours, optionalText };
+module.exports = { fail, id, date, add, weekday, weekOf, todayKey, weekKey, sheetHours, optionalText };

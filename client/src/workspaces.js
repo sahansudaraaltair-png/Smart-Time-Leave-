@@ -2,8 +2,6 @@ const overview = { label: "Overview", to: "/", icon: "overview" };
 
 export const employeePages = [
   { label: "My Timesheets", to: "/timesheets", icon: "clock" },
-  { label: "Request Leave", to: "/leave/request", icon: "add" },
-  { label: "Leave History", to: "/leave/history", icon: "history" },
   { label: "My Calendar", to: "/calendar", icon: "calendar" },
   { label: "Privacy & Sources", to: "/privacy", icon: "shield" },
 ];

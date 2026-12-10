@@ -10,7 +10,7 @@ export function CapacityChart({ days, title = "Weekly team capacity" }) {
     <figure className="workspace-card workspace-section manager-chart">
       <figcaption><h2>{title}</h2></figcaption>
       <ul className="manager-chart-bars">
-        {days.map(({ date, ratio, holiday, availableHours }) => {
+        {days.map(({ date, ratio, holiday, planned }) => {
           const day = formatDate(date, { weekday: "short" });
           const value = holiday ? "Holiday" : percent(ratio);
           const height = ratio == null ? 4 : Math.max(4, ratio * 100);
@@ -19,7 +19,7 @@ export function CapacityChart({ days, title = "Weekly team capacity" }) {
               <span className="manager-chart-value">{value}</span>
               <span className="manager-chart-track" aria-hidden="true"><span style={{ height: height + "%" }} /></span>
               <span>{day}</span>
-              <span className="workspace-sr-only">{holiday ? holiday.name : hours(availableHours) + " available"}</span>
+              <span className="workspace-sr-only">{holiday ? holiday.name : hours(planned) + " scheduled"}</span>
             </li>
           );
         })}

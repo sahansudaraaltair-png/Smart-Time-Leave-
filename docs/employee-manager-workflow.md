@@ -1,4 +1,4 @@
-# Live Employee and Manager workflow
+# Live Employee and Manager timesheets
 
 Employee and Manager pages use the existing Express server and local SQL Server. The sidebars, page layouts, and other workspaces are shared with the rest of Surge.
 
@@ -17,14 +17,12 @@ The application principal also needs the existing SELECT grants on Users, Roles,
 ## Employee and manager actions
 
 - Employees can submit seven daily totals for a current or past week, view Manager comments, and resubmit rejected sheets. Time from pre-existing project, noted or linked entries is preserved. A week with an unresolved unconfirmed entry requires review before resubmission. Demo Calendar/Jira suggestion actions remain separate from real recorded hours.
-- A leave request must use an assigned policy and its notice and maximum-day rules. A request is allocated to weekdays in one calendar year and blocked if any requested workday is a public holiday. Half-day requests reserve four hours on one day. Pending or approved leave for the same employee blocks overlapping requests. Managers see clashes with other employees as a warning.
-- New pending leave reserves the allocated days. Approval moves the reservation to used. Rejection or cancellation releases it. An employee can cancel only their own pending requests. A Manager can act only on active direct reports' pending leave or submitted timesheets. These mutations, daily allocation (when written), balance changes and audit events commit together.
-- Existing pending rows from the original seed lack reservations. Approving an allocatable legacy row consumes the available balance once; rejecting or cancelling it does not release an unrecorded reservation. Historical approved rows and existing balance totals are not migrated retroactively. Calendar views can reconstruct a legacy request when all workdays can be assigned reliably.
-- Both in-app calendars reflect the approved allocation. Manager capacity subtracts those approved hours from an estimated eight-hour weekday per active direct report, excluding public holidays. The Employee timesheet shows approved leave separately and flags confirmed work on the same date. It preserves those hours and does not guess the time-of-day overlap. Correction/re-approval of an already approved sheet, external calendar syncing, live project availability, and source integrations remain separate work. [Approved reporting](reporting-workflow.md) uses the same daily allocation. Same-date work is held separately from eligible working time.
+- Managers can see submitted timesheet totals for their active direct reports and approve or reject them. Drafts and raw work activity stay private. Each decision and its audit entry are saved in one transaction.
+- Team calendar and capacity estimates use standard workdays and local public holidays. Historical leave remains available to authorised reports.
 
 ## Local SQL verification
 
-Prepare a fresh, disposable database named SmartTimeLeaveWorkflowCheck on the local instance. Run the schema and seed scripts only against that test database, then apply the three migrations and matching read/write grants listed above. The test expects the seed's Employee and Manager accounts, with a current-year Casual assignment and two eligible next-week weekdays. It exercises live HTTP handlers against SQL through Supertest. It never connects to the demo database and leaves its fixtures in the disposable database.
+Prepare a fresh, disposable database named SmartTimeLeaveSprint1Check on the local instance. Run the schema and seed scripts only against that test database, then apply the three migrations and matching read/write grants listed above. The test signs in with the seeded Employee, Manager and Payroll accounts. It covers submission, rejection, resubmission, approval, cross-team denial, approved Payroll hours and unavailable leave request routes. It exercises live HTTP handlers against SQL through Supertest. It never connects to the demo database and leaves its fixtures in the disposable database.
 
 ~~~powershell
 $env:SURGE_TEST_PASSWORD = '<documented demo password>'

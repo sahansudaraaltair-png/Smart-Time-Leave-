@@ -9,7 +9,7 @@ const config = {
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   options: {
-    encrypt: process.env.DB_ENCRYPT === "true", // Azure SQL needs true
+    encrypt: process.env.DB_ENCRYPT === "true",
     trustServerCertificate: process.env.DB_TRUST_CERT === "true", // true for local dev
   },
   pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },

@@ -14,7 +14,6 @@ import PayrollExports from "./pages/payroll/PayrollExports.jsx";
 import { CapacityOverview, ExecutiveReports, Utilisation } from "./pages/leadership/LeadershipPages.jsx";
 import Login from "./pages/Login.jsx";
 import EmployeeTimesheets from "./pages/employee/EmployeeTimesheets.jsx";
-import { LeaveHistory, RequestLeave } from "./pages/employee/EmployeeLeave.jsx";
 import EmployeeCalendar from "./pages/employee/EmployeeCalendar.jsx";
 import EmployeeSources from "./pages/employee/EmployeeSources.jsx";
 import ManagerApprovals from "./pages/manager/ManagerApprovals.jsx";
@@ -48,8 +47,6 @@ export default function App() {
         {/* Every role shares the shell. Dashboard picks the overview for the signed-in user. */}
         <Route index element={<Dashboard />} />
         <Route path="timesheets" element={<EmployeePage><EmployeeTimesheets /></EmployeePage>} />
-        <Route path="leave/request" element={<EmployeePage><RequestLeave /></EmployeePage>} />
-        <Route path="leave/history" element={<EmployeePage><LeaveHistory /></EmployeePage>} />
         <Route path="calendar" element={<EmployeePage><EmployeeCalendar /></EmployeePage>} />
         <Route path="privacy" element={<EmployeePage><EmployeeSources /></EmployeePage>} />
         <Route path="manager" element={<ProtectedRoute roles={["Manager"]}><Outlet /></ProtectedRoute>}>

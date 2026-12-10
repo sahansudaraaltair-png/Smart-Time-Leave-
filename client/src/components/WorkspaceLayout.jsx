@@ -45,7 +45,7 @@ function Notifications() {
   const manager = useManager();
   const managerPending = manager?.metrics?.pending ?? 0;
   const suggestions = employee?.visibleSuggestions.length ?? 0;
-  const pending = employee?.requests.filter(({ status }) => status === "Pending").length ?? 0;
+  const sheet = employee?.data?.sheet;
 
   return (
     <HeaderMenu name="Notifications" icon="bell">
@@ -54,15 +54,15 @@ function Notifications() {
       {employee && (
         <ul className="workspace-notifications">
           {suggestions > 0 && <li><Link to="/timesheets#suggestions">{suggestions} sample suggested {suggestions === 1 ? "entry" : "entries"} to review</Link></li>}
-          {pending > 0 && <li><Link to="/leave/history">{pending} pending leave {pending === 1 ? "request" : "requests"}</Link></li>}
-          {!suggestions && !pending && <li>No workspace reminders right now.</li>}
+          {sheet?.status === "Rejected" && <li><Link to="/timesheets">Review your rejected timesheet</Link></li>}
+          {!suggestions && sheet?.status !== "Rejected" && <li>No workspace reminders right now.</li>}
         </ul>
       )}
       {manager && (
         <ul className="workspace-notifications">
           {managerPending > 0
-            ? <li><Link to="/manager/approvals">{managerPending} team {managerPending === 1 ? "request" : "requests"} to review</Link></li>
-            : <li>No team requests to review.</li>}
+            ? <li><Link to="/manager/approvals">{managerPending} team {managerPending === 1 ? "timesheet" : "timesheets"} to review</Link></li>
+            : <li>No team timesheets to review.</li>}
         </ul>
       )}
     </HeaderMenu>

@@ -38,9 +38,8 @@ GRANT SELECT, INSERT ON dbo.Timesheets TO SurgeWorkflowApp;
 GRANT UPDATE ON dbo.Timesheets (Status) TO SurgeWorkflowApp;
 GRANT SELECT ON dbo.WorkflowTimeEntries TO SurgeWorkflowApp;
 GRANT SELECT, INSERT, DELETE ON dbo.WorkflowManualTime TO SurgeWorkflowApp;
-GRANT SELECT, INSERT ON dbo.WorkflowLeaveDays TO SurgeWorkflowApp;
-GRANT INSERT ON dbo.LeaveRequests TO SurgeWorkflowApp;
-GRANT UPDATE ON dbo.LeaveRequests (Status, DecidedBy, DecidedAt, DecisionNote) TO SurgeWorkflowApp;
+-- Historical leave allocations are available to reporting views.
+GRANT SELECT ON dbo.WorkflowLeaveDays TO SurgeWorkflowApp;
 -- The app already has SELECT on workforce and policy tables and SELECT/UPDATE on balances for HR.
 GRANT SELECT ON dbo.AuditLog TO SurgeWorkflowApp;
 GRANT INSERT ON dbo.AuditLog TO SurgeWorkflowApp;

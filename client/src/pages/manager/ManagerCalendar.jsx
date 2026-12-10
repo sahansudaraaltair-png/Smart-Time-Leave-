@@ -10,25 +10,24 @@ const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 function DayIndicator({ day }) {
   if (day.holiday) return <span className="manager-calendar-indicator" data-state="holiday">Holiday</span>;
   if (!day.working) return null;
-  if (day.away.length) return <span className="manager-calendar-indicator" data-state="leave">{day.away.some(({ leave }) => leave.days === 0.5) ? "½ day" : "Leave"}</span>;
-  return <span className="manager-calendar-indicator" data-state="available">{day.available.length} available</span>;
+  return <span className="manager-calendar-indicator" data-state="available">{day.members.length} scheduled</span>;
 }
 
 export default function ManagerCalendar() {
-  const { team, requests } = useManager();
+  const { team } = useManager();
   const [view, setView] = useState("Week");
   const [chosenDate, setSelected] = useState("");
 
-  if (!team?.members.length) return <ManagerPage title="Team Calendar" description="See team availability and leave."><NoTeam /></ManagerPage>;
+  if (!team?.members.length) return <ManagerPage title="Team Calendar" description="See scheduled team hours and public holidays."><NoTeam /></ManagerPage>;
   const selected = chosenDate || team.today;
   const current = fromDateKey(selected);
   const firstOfMonth = new Date(current.getFullYear(), current.getMonth(), 1);
   const first = startOfWeek(view === "Week" ? current : firstOfMonth);
   const days = Array.from({ length: view === "Week" ? 7 : 42 }, (_, index) => {
     const date = addDays(first, index);
-    return { date, day: teamDay(team, requests, dateKey(date)) };
+    return { date, day: teamDay(team, dateKey(date)) };
   });
-  const detail = teamDay(team, requests, selected);
+  const detail = teamDay(team, selected);
 
   function move(delta) {
     const date = view === "Week" ? addDays(current, delta * 7) :
@@ -41,7 +40,7 @@ export default function ManagerCalendar() {
     formatDate(selected, { month: "long", year: "numeric" });
 
   return (
-    <ManagerPage title="Team Calendar" description={team.team + " · Approved leave, public holidays, and availability."}>
+    <ManagerPage title="Team Calendar" description={team.team + " · Scheduled team hours and public holidays."}>
       <section className="workspace-card workspace-section">
         <div className="workspace-section-heading">
           <h2>{period}</h2>
@@ -60,7 +59,7 @@ export default function ManagerCalendar() {
           {days.map(({ date, day }) => (
             <button key={day.date} type="button" className="workspace-calendar-day"
               data-outside={view === "Month" && date.getMonth() !== current.getMonth()}
-              aria-label={formatDate(day.date, { dateStyle: "full" }) + (day.holiday ? " · " + day.holiday.name : day.working ? " · " + day.available.length + " available, " + day.away.length + " on leave" : " · Non-working day")}
+              aria-label={formatDate(day.date, { dateStyle: "full" }) + (day.holiday ? " · " + day.holiday.name : day.working ? " · " + day.members.length + " scheduled" : " · Non-working day")}
               aria-pressed={selected === day.date} aria-current={team.today === day.date ? "date" : undefined}
               onClick={() => setSelected(day.date)}>
               <span>{date.getDate()}</span><DayIndicator day={day} />
@@ -72,8 +71,8 @@ export default function ManagerCalendar() {
           {detail.holiday ? <p className="manager-warning">{detail.holiday.name} · No scheduled hours</p> :
             !detail.working ? <p className="workspace-muted">No scheduled hours.</p> :
               <ul className="workspace-list">
-                {detail.members.map(({ id, name, leave, availableHours }) => (
-                  <li key={id}><strong>{name}</strong><span>{leave ? (leave.days === 0.5 ? "Half-day leave · " + hours(availableHours) + " available" : "Approved leave") : "Available · " + hours(availableHours)}</span></li>
+                {detail.members.map(({ id, name, scheduled }) => (
+                  <li key={id}><strong>{name}</strong><span>{hours(scheduled)} scheduled</span></li>
                 ))}
               </ul>}
         </div>

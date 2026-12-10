@@ -26,11 +26,6 @@ export function EmployeeProvider({ children }) {
     const entry = sheet?.entries.find(item => item.date === date);
     return { date, day: formatDate(date, { weekday: "short" }), hours: entry?.hours ?? 0 };
   }) : [];
-  const requests = data?.requests ?? [];
-  // Show approved leave beside working hours while keeping it out of the submitted work total.
-  const approvedLeaveEntries = requests.filter(({ status }) => status === "Approved")
-    .flatMap(request => request.dates.map(entry => ({ ...entry, id: request.id + entry.date, type: request.category })));
-
   async function update(path, method, body) {
     try {
       await api(path, { method, body });
@@ -43,13 +38,11 @@ export function EmployeeProvider({ children }) {
 
   return (
     <Employee.Provider value={{
-      ...records, week, selectedWeek, setSelectedWeek, requests, sources, approvedLeaveEntries,
+      ...records, week, selectedWeek, setSelectedWeek, sources,
       visibleSuggestions: suggestions.filter(({ source }) => sources[source]),
       dismissSuggestion: id => setSuggestions(current => current.filter(item => item.id !== id)),
       toggleSource: source => setSources(current => ({ ...current, [source]: !current[source] })),
       submitWeek: hours => update("/api/employee/timesheets", "POST", { week: data.week, hours }),
-      submitLeave: input => update("/api/employee/leave", "POST", input),
-      cancelLeave: record => update("/api/employee/leave/" + record + "/cancel", "PATCH"),
     }}>
       {children}
     </Employee.Provider>

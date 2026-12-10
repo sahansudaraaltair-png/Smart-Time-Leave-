@@ -1,4 +1,3 @@
-import { previewLeaveFor, readLeavePreview } from "../../demo/leavePreview.js";
 import { addDays, dateKey, fromDateKey, startOfWeek } from "../employee/employeeDates.js";
 
 const people = new Map([
@@ -38,9 +37,6 @@ export function buildProjectDemo(name, today = new Date()) {
   const peopleInScope = [...new Set(projects.flatMap(({ allocations }) => allocations.map(({ person }) => person)))]
     .map((id) => people.get(id));
   const leave = peopleInScope.flatMap((person) => {
-    const request = previewLeaveFor(person.name, today);
-    const shared = request && readLeavePreview(request);
-    if (shared?.status === "Approved") return [{ ...shared, person: person.id }];
     if (!person.sampleHalfDay) return [];
     const date = dateKey(addDays(monday, 8));
     return [{ person: person.id, start: date, end: date, days: 0.5, status: "Approved", category: "Sample half-day leave" }];

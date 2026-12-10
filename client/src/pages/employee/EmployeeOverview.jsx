@@ -8,10 +8,9 @@ import { useEmployee } from "./employeeDemo.jsx";
 
 export default function EmployeeOverview() {
   const { user } = useAuth();
-  const { data, requests, visibleSuggestions, week } = useEmployee();
+  const { data, visibleSuggestions, week } = useEmployee();
   const confirmedHours = data?.sheet?.hours ?? 0;
-  const annual = data?.balances.find(policy => policy.year === Number(data.today.slice(0, 4)) && /^annual\b/i.test(policy.name));
-  const pending = requests.filter(({ status }) => status === "Pending").length;
+  const status = data ? data.sheet?.status ?? "Not submitted" : "—";
   const suggestions = visibleSuggestions.length;
   const firstName = user.name.trim().split(/\s+/)[0] || user.name;
 
@@ -19,8 +18,7 @@ export default function EmployeeOverview() {
     <EmployeePage title={"Welcome back, " + firstName + "."} description="Your workspace at a glance.">
       <dl className="workspace-metrics">
         <MetricCard label="Confirmed hours" value={confirmedHours + "h"} icon="clock" tone="chart" />
-        <MetricCard label="Annual leave" value={annual ? annual.remaining + " days" : "—"} icon="calendar" tone="success" />
-        <MetricCard label="Pending requests" value={String(pending).padStart(2, "0")} icon="pending" tone="pending" />
+        <MetricCard label="Weekly timesheet" value={status} icon="pending" tone="pending" />
         <MetricCard label="Suggested entries" value={String(suggestions).padStart(2, "0")} icon="sparkle" tone="ai" />
       </dl>
 

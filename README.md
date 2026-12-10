@@ -1,6 +1,6 @@
 # Surge Smart Time & Leave Assistant
 
-Surge is the COMP50074 group project for submitting timesheets, approving leave, and reporting on working hours.
+Surge is the COMP50074 group project for submitting timesheets, reviewing them as a manager, and reporting on working hours. This Sprint 1 branch runs locally on SQL Server. Leave requests are planned for Sprint 2.
 
 ## Quick start in VS Code
 
@@ -108,11 +108,11 @@ Jest mocks SQL Server. The frontend build writes to `client/dist`. CI runs both 
 
 For a quick manual check:
 
-1. Sign in as `emp1@smarttime.test` and submit a timesheet or leave request.
+1. Sign in as `emp1@smarttime.test` and submit a timesheet.
 2. Sign in as `manager.alpha@smarttime.test`, open **Approval Centre**, and approve it.
-3. For leave, check **Leave History**, the balance, and **Team Calendar**. Check the relevant reporting period in HR, Payroll, or Leadership.
+3. Sign back in as the employee and check the approved status in **My Timesheets**. Payroll can also check the approved hours for the relevant pay period.
 
-The seed assigns leave balances for **2026**. For another year, use the HR workspace to assign the employee a balance first. [Employee and Manager workflow](docs/employee-manager-workflow.md)
+Existing HR administration and reports can still display historical leave records. The employee and manager workspaces in Sprint 1 focus on timesheets.
 
 ## If startup fails
 

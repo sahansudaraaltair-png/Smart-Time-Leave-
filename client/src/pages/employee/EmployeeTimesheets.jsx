@@ -55,7 +55,7 @@ function TimesheetEditor({ week, sheet, today, submitWeek }) {
 }
 
 export default function EmployeeTimesheets() {
-  const { data, week, setSelectedWeek, visibleSuggestions, approvedLeaveEntries, dismissSuggestion, submitWeek } = useEmployee();
+  const { data, week, setSelectedWeek, visibleSuggestions, dismissSuggestion, submitWeek } = useEmployee();
   const { hash } = useLocation();
   const suggestionsHeading = useRef(null);
   const [suggestionFeedback, setSuggestionFeedback] = useState("");
@@ -84,16 +84,6 @@ export default function EmployeeTimesheets() {
           <button className="workspace-button-secondary" type="button" disabled={data.week >= todayWeek} onClick={() => moveWeek(7)}>Next week</button>
         </div>
         <TimesheetEditor key={data.week} week={week} sheet={data.sheet} today={data.today} submitWeek={submitWeek} />
-        {approvedLeaveEntries.length > 0 && <section className="workspace-card workspace-section">
-          <h2>Approved leave entries</h2>
-          <p className="workspace-muted">Leave is recorded separately. Review flagged working hours with your Manager.</p>
-          <ul className="workspace-list">
-            {approvedLeaveEntries.map(({ id, date, hours, type, conflictHours }) => <li key={id}>
-              <div><strong>{formatDate(date)} · {type}</strong><p className="workspace-muted">{hours} h of approved leave</p></div>
-              {conflictHours > 0 && <div><Status>Pending review</Status><p className="workspace-muted">{conflictHours} h of confirmed work on this leave date.</p></div>}
-            </li>)}
-          </ul>
-        </section>}
         <section className="workspace-card workspace-section" id="suggestions">
           <h2 ref={suggestionsHeading} tabIndex={-1}>Suggested entries</h2>
           <p className="workspace-demo-note"><strong>Demo data</strong> Calendar and Jira examples are separate from your submitted hours.</p>
