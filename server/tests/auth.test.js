@@ -12,6 +12,11 @@ const app = require("../src/app");
 const tokenFor = (role) => jwt.sign({ sub: 1, role, name: "T" }, "test-secret");
 const fakeUser = (pw) => [{ UserId: 7, FullName: "Eve", Email: "e@x.com", PasswordHash: bcrypt.hashSync(pw, 4), RoleName: "Employee" }];
 
+test("GET / redirects to the Surge frontend", async () => {
+  const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+  await request(app).get("/").expect(302).expect("Location", clientOrigin);
+});
+
 describe("health", () => {
   test("GET /api/health returns ok", async () => {
     const res = await request(app).get("/api/health");
@@ -37,6 +42,17 @@ describe("login", () => {
     const res = await request(app).post("/api/auth/login").send({ email: "no@x.com", password: "x" });
     expect(res.status).toBe(401);
   });
+  test.each([
+    { email: 123, password: "pw12345" },
+    { email: "e@x.com", password: 123 },
+    { email: "   ", password: "pw12345" },
+  ])("rejects invalid login fields before querying the database", async (credentials) => {
+    query.mockClear();
+    const res = await request(app).post("/api/auth/login").send(credentials);
+    expect(res.status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   test("rejects missing fields with 400", async () => {
     const res = await request(app).post("/api/auth/login").send({});
     expect(res.status).toBe(400);

@@ -17,6 +17,7 @@ function authenticate(req, res, next) {
 
 // 2) requireRole: "Are you allowed?" Use after authenticate.
 //    router.get("/x", authenticate, requireRole("HR", "Payroll"), handler)
+// This compares the role signed into the token. Endpoints that require current access recheck the account in SQL Server.
 function requireRole(...allowed) {
   return (req, res, next) => {
     if (!req.user || !allowed.includes(req.user.role)) {

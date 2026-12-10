@@ -3,6 +3,7 @@ import { useAuth } from "./AuthContext.jsx";
 
 // Wrap a page in <ProtectedRoute roles={["HR"]}> to limit who can open it.
 // No roles prop = any logged-in user.
+// This guard controls browser navigation. Express still checks the token, role and record ownership.
 export default function ProtectedRoute({ roles, children }) {
   const { user, loading } = useAuth();
   if (loading) return <p className="center">Loading…</p>;
